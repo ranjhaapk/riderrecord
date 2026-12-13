@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#123b35">
+<title>رائیڈر ڈیلی مینیجر</title>
+<style>
+:root{--bg:#f3f6f5;--card:#fff;--ink:#172b27;--muted:#687873;--green:#146b55;--line:#e1e9e5;--soft:#eaf4f0;--red:#b33b3b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Nastaliq Urdu","Noto Sans Arabic",sans-serif}
+.wrap{max-width:620px;margin:auto;padding:16px 13px 34px}.hero{background:linear-gradient(135deg,#123b35,#1c7960);color:white;border-radius:20px;padding:21px 18px;margin-bottom:14px}
+.hero h1{font-size:23px;margin:0 0 5px}.hero p{margin:0;color:#d8eee6;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #173c2c08}
+h2{font-size:17px;margin:0 0 13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{min-width:0}.field.full{grid-column:1/-1}label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input{width:100%;border:1px solid #d7e2dc;border-radius:11px;padding:12px 11px;font:inherit;font-size:16px;background:#fbfdfc;color:var(--ink);outline:none}
+input:focus{border-color:var(--green);box-shadow:0 0 0 3px #146b5518}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:10px}.result{background:var(--soft);border-radius:13px;padding:12px}.result small{display:block;color:#587168;font-size:12px}.result strong{display:block;font-size:19px;margin-top:4px;color:#124f40;direction:ltr;text-align:right}
+.total{background:#123b35;color:white}.total small,.total strong{color:white}.total strong{font-size:23px}
+button{border:0;border-radius:12px;padding:12px 15px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:var(--green);color:white;width:100%;margin-top:14px}.secondary{background:#eaf2ee;color:#245b4b}.danger{background:#fff0f0;color:var(--red);padding:8px 11px;font-size:13px}
+.actions{display:flex;gap:8px;margin-top:12px}.actions button{flex:1}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}.summary .result{background:#f4f7f5}
+.entry{border:1px solid var(--line);border-radius:13px;padding:12px;margin-top:10px}.entrytop{display:flex;justify-content:space-between;gap:8px;align-items:center}.entrydate{font-weight:700}.entrymoney{font-weight:800;color:var(--green);direction:ltr}.details{color:var(--muted);font-size:13px;line-height:1.9;margin-top:6px}.empty{text-align:center;color:var(--muted);padding:18px 5px;font-size:14px}
+.note{font-size:12px;color:var(--muted);line-height:1.8;margin:10px 2px 0}.hidden{display:none!important}
+@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.wrap{padding:12px 10px}.card{padding:13px}.hero h1{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero"><h1>رائیڈر ڈیلی مینیجر</h1><p>میٹر ریڈنگ درج کریں، باقی حساب خود ہوگا</p></header>
+<section class="card">
+<h2>روزانہ کا ریکارڈ درج کریں</h2>
+<div class="grid">
+<div class="field"><label for="date">تاریخ</label><input id="date" type="date"></div>
+<div class="field"><label for="start">آغاز کی میٹر ریڈنگ</label><input id="start" type="number" min="0" step="0.1" placeholder="مثلاً 25450"></div>
+<div class="field"><label for="end">اختتام کی میٹر ریڈنگ</label><input id="end" type="number" min="0" step="0.1" placeholder="مثلاً 25575"></div>
+<div class="field"><label for="rate">فی کلومیٹر ریٹ (روپے)</label><input id="rate" type="number" min="0" step="0.01" value="8"></div>
+<div class="field"><label for="average">موٹر سائیکل ایوریج (کلومیٹر/لیٹر)</label><input id="average" type="number" min="0.1" step="0.1" value="45"></div>
+<div class="field full"><label for="petrol">پٹرول کی قیمت فی لیٹر (روپے)</label><input id="petrol" type="number" min="0" step="0.01" placeholder="مثلاً 280"></div>
+</div>
+<div style="height:1px;background:var(--line);margin:16px 0"></div>
+<h2>خودکار حساب</h2>
+<div class="results">
+<div class="result"><small>آج کے ٹوٹل کلومیٹر</small><strong id="distance">0 km</strong></div>
+<div class="result total"><small>آج کی ٹوٹل کمپنی پیمنٹ</small><strong id="payment">Rs 0.00</strong></div>
+<div class="result"><small>استعمال شدہ پٹرول</small><strong id="litres">0.00 لیٹر</strong></div>
+<div class="result"><small>پٹرول کی ٹوٹل رقم</small><strong id="fuelCost">Rs 0.00</strong></div>
+</div>
+<button class="primary" id="save">روزانہ کا حساب محفوظ کریں</button>
+<div class="actions hidden" id="editActions"><button class="secondary" id="cancelEdit">ایڈٹ منسوخ کریں</button></div>
+<p class="note">آپ صرف آغاز اور اختتام کی میٹر ریڈنگ لکھیں گے۔ کلومیٹر، کمپنی کی پیمنٹ اور پٹرول کا حساب خود ہوگا۔ ریٹ، ایوریج اور پٹرول کی قیمت آپ درج یا تبدیل کر سکتے ہیں۔</p>
+</section>
+<section class="card"><h2>اب تک کی ٹوٹل پیمنٹ</h2><div class="summary">
+<div class="result"><small>تمام دنوں کی جمع شدہ کمپنی پیمنٹ</small><strong id="grandTotal">Rs 0.00</strong></div>
+<div class="result"><small>ریکارڈ شدہ کل کلومیٹر</small><strong id="grandKm">0 km</strong></div>
+</div></section>
+<section class="card"><h2>روزانہ کا ریکارڈ</h2><div id="history"><div class="empty">ابھی کوئی ریکارڈ محفوظ نہیں کیا گیا۔</div></div>
+<div class="actions"><button class="secondary" id="export">ریکارڈ CSV میں ڈاؤن لوڈ کریں</button><button class="danger" id="clear">تمام ریکارڈ ختم کریں</button></div>
+<p class="note">ریکارڈ اسی موبائل کے اسی براؤزر میں محفوظ رہے گا۔ موبائل یا براؤزر کا ڈیٹا صاف کرنے سے پہلے CSV فائل ڈاؤن لوڈ کر کے محفوظ کر لیں۔</p></section>
+</div>
+<script>
+const $=id=>document.getElementById(id),KEY='riderDailyManager_meter_v3';
+let records=[];let editingId=null;
+try{records=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(records))records=[]}catch(e){records=[]}
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+$('date').value=today();
+const num=id=>Math.max(0,Number($(id).value)||0), money=n=>'Rs '+Number(n||0).toLocaleString('en-PK',{minimumFractionDigits:2,maximumFractionDigits:2}),fmt=n=>Number(n||0).toLocaleString('en-PK',{maximumFractionDigits:2});
+function calculate(){
+ const start=num('start'),end=num('end'),km=Math.max(0,end-start),rate=num('rate'),avg=num('average'),price=num('petrol');
+ const litres=avg>0?km/avg:0,payment=km*rate,fuel=litres*price;
+ $('distance').textContent=fmt(km)+' km';$('payment').textContent=money(payment);$('litres').textContent=fmt(litres)+' لیٹر';$('fuelCost').textContent=money(fuel);
+ return {start,end,km,rate,avg,price,litres,payment,fuel};
+}
+['start','end','rate','average','petrol'].forEach(id=>$(id).addEventListener('input',calculate));
+function persist(){localStorage.setItem(KEY,JSON.stringify(records));render()}
+function resetForm(){editingId=null;$('date').value=today();$('start').value='';$('end').value='';$('rate').value='8';$('average').value='45';$('petrol').value='';$('save').textContent='روزانہ کا حساب محفوظ کریں';$('editActions').classList.add('hidden');calculate()}
+$('save').addEventListener('click',()=>{
+ const v=calculate(),date=$('date').value;
+ if(!date){alert('براہِ کرم تاریخ منتخب کریں۔');return}
+ if($('start').value===''||$('end').value===''){alert('آغاز اور اختتام دونوں میٹر ریڈنگ درج کریں۔');return}
+ if(v.end<=v.start){alert('اختتام کی میٹر ریڈنگ آغاز کی ریڈنگ سے زیادہ ہونی چاہیے۔');return}
+ if(v.avg<=0){alert('موٹر سائیکل کی ایوریج درست درج کریں۔');return}
+ if($('petrol').value===''||v.price<=0){alert('پٹرول کی فی لیٹر قیمت درج کریں۔');return}
+ const item={id:editingId||String(Date.now()),date,...v};
+ if(editingId)records=records.map(r=>r.id===editingId?item:r);else records.push(item);
+ records.sort((a,b)=>b.date.localeCompare(a.date));persist();resetForm();
+});
+$('cancelEdit').addEventListener('click',resetForm);
+function editRecord(id){const r=records.find(x=>x.id===id);if(!r)return;editingId=id;$('date').value=r.date;$('start').value=r.start;$('end').value=r.end;$('rate').value=r.rate;$('average').value=r.avg;$('petrol').value=r.price;$('save').textContent='تبدیلی محفوظ کریں';$('editActions').classList.remove('hidden');calculate();window.scrollTo({top:0,behavior:'smooth'})}
+function deleteRecord(id){if(!confirm('کیا آپ یہ ریکارڈ ختم کرنا چاہتے ہیں؟'))return;records=records.filter(r=>r.id!==id);persist();if(editingId===id)resetForm()}
+function render(){
+ $('grandTotal').textContent=money(records.reduce((s,r)=>s+r.payment,0));$('grandKm').textContent=fmt(records.reduce((s,r)=>s+r.km,0))+' km';
+ const host=$('history');if(!records.length){host.innerHTML='<div class="empty">ابھی کوئی ریکارڈ محفوظ نہیں کیا گیا۔</div>';return}
+ host.innerHTML=records.map(r=>`<div class="entry"><div class="entrytop"><span class="entrydate">${r.date}</span><span class="entrymoney">${money(r.payment)}</span></div>
+ <div class="details">آغاز ریڈنگ: ${fmt(r.start)} · اختتام ریڈنگ: ${fmt(r.end)}<br>کلومیٹر: ${fmt(r.km)} km · ریٹ: ${fmt(r.rate)} روپے فی کلومیٹر<br>ایوریج: ${fmt(r.avg)} km/L · پٹرول: ${fmt(r.litres)} لیٹر · پٹرول کی رقم: ${money(r.fuel)}</div>
+ <div class="actions"><button class="secondary" onclick="editRecord('${r.id}')">ترمیم کریں</button><button class="danger" onclick="deleteRecord('${r.id}')">حذف کریں</button></div></div>`).join('');
+}
+$('clear').addEventListener('click',()=>{if(!records.length)return;if(confirm('کیا واقعی تمام ریکارڈ ختم کرنا چاہتے ہیں؟ یہ واپس نہیں آئے گا۔')){records=[];persist();resetForm()}});
+$('export').addEventListener('click',()=>{
+ if(!records.length){alert('ڈاؤن لوڈ کرنے کے لیے کوئی ریکارڈ موجود نہیں۔');return}
+ const rows=[['Date','Start Meter','End Meter','Total KM','Rate per KM','Company Payment','Bike Average KM/L','Petrol Price per Liter','Petrol Used (L)','Petrol Cost'],...records.map(r=>[r.date,r.start,r.end,r.km,r.rate,r.payment,r.avg,r.price,r.litres,r.fuel])];
+ const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.href=url;a.download='Rider_Daily_Record.csv';a.click();URL.revokeObjectURL(url);
+});
+calculate();render();
+</script>
+</body></html>
